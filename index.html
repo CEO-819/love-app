@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>小怡咪 ♥ 小航咪 </title>
+<style>
+  :root {
+    --pink: #FFD1DC;
+    --lavender: #E8D5F5;
+    --mint: #C1F0DB;
+    --peach: #FFE0C2;
+    --sky: #C9E8FC;
+    --yellow: #FFF5C0;
+    --coral: #FFB3B3;
+    --text: #5D4E6D;
+    --text-light: #8B7DA0;
+    --white: #FFFFFF;
+    --card-shadow: 0 4px 20px rgba(180, 160, 200, 0.2);
+    --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(135deg, #FFF0F3 0%, #FDE2E9 20%, #E8D5F5 40%, #D4ECFA 60%, #C1F0DB 80%, #FFF5C0 100%);
+    background-size: 400% 400%;
+    animation: bgShift 20s ease infinite;
+    overflow-x: hidden;
+    padding: 16px;
+    transition: background 0.8s;
+  }
+
+  @keyframes bgShift {
+    0%, 100% { background-position: 0% 50%; }
+    25% { background-position: 100% 0%; }
+    50% { background-position: 100% 100%; }
+    75% { background-position: 0% 100%; }
+  }
+
+  /* ── Floating decorations ── */
+  .floating-shapes {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+  .shape {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.15;
+    animation: float 8s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    33% { transform: translateY(-30px) rotate(10deg); }
+    66% { transform: translateY(15px) rotate(-5deg); }
+  }
+
+  /* ── Main container ── */
+  .app {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 420px;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    animation: fadeInDown 0.8s var(--bounce);
+  }
+  .header .hearts { font-size: 1.5rem; }
+  .header .title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 4px 0;
+    background: linear-gradient(135deg, #FF9A9E, #E8A0D0, #A0C4FF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header .subtitle {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    letter-spacing: 2px;
+  }
+
+  /* ── Weather cards ── */
+  .weather-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    animation: fadeInUp 0.8s var(--bounce) 0.15s both;
+  }
+  .weather-card {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(12px);
+    border-radius: 24px;
+    padding: 16px;
+    text-align: center;
+    box-shadow: var(--card-shadow);
+    border: 2px solid transparent;
+    transition: all 0.4s;
+    position: relative; overflow: hidden;
+  }
+  .weather-card:nth-child(1) { border-color: rgba(255,154,158,0.3); }
+  .weather-card:nth-child(2) { border-color: rgba(160,196,255,0.3); }
+  .weather-card .city {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .weather-card .city small {
+    font-weight: 400;
+    color: var(--text-light);
+    font-size: 0.7rem;
+  }
+  .weather-card .temp {
+    font-size: 2.2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #FF9A9E, #FF6B6B);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .weather-card:nth-child(2) .temp {
+    background: linear-gradient(135deg, #A0C4FF, #6BA3FF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .weather-card .desc {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin: 4px 0;
+  }
+  .weather-card .detail {
+    font-size: 0.7rem;
+    color: var(--text-light);
+    display: flex; justify-content: center; gap: 8px;
+  }
+  .weather-card .icon-weather {
+    font-size: 2rem;
+    display: block;
+    margin: 4px 0;
+  }
+  .weather-card.loading {
+    opacity: 0.6;
+  }
+  .weather-card .card-bg {
+    position: absolute;
+    top: -20px; right: -20px;
+    font-size: 5rem;
+    opacity: 0.06;
+    pointer-events: none;
+  }
+
+  /* ── Character area ── */
+  .character-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    animation: fadeInUp 0.8s var(--bounce) 0.3s both;
+  }
+
+  /* Speech bubble */
+  .bubble-wrapper {
+    position: relative;
+    margin-bottom: 4px;
+  }
+  .speech-bubble {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: 14px 20px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+    text-align: center;
+    box-shadow: var(--card-shadow);
+    position: relative;
+    max-width: 300px;
+    min-width: 180px;
+    animation: bubblePop 0.5s var(--bounce);
+    border: 2px solid rgba(255,200,210,0.4);
+    line-height: 1.5;
+  }
+  .speech-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 14px solid rgba(255,255,255,0.85);
+  }
+  @keyframes bubblePop {
+    0% { transform: scale(0.3); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Character SVG */
+  .character {
+    width: 150px;
+    height: 150px;
+    transition: transform 0.3s;
+    animation: charBounce 2s ease-in-out infinite;
+  }
+  .character:hover {
+    transform: scale(1.1);
+  }
+  @keyframes charBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  /* ── Time display ── */
+  .time-display {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-light);
+    animation: fadeInUp 0.8s var(--bounce) 0.45s both;
+  }
+
+  /* ── Countdown / days ── */
+  .love-counter {
+    background: rgba(255,255,255,0.65);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 14px;
+    text-align: center;
+    box-shadow: var(--card-shadow);
+    border: 2px solid rgba(255,200,210,0.3);
+    animation: fadeInUp 0.8s var(--bounce) 0.55s both;
+  }
+  .love-counter .label {
+    font-size: 0.75rem;
+    color: var(--text-light);
+  }
+  .love-counter .days {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #FF9A9E;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 360px) {
+    .weather-row { gap: 8px; }
+    .weather-card { padding: 12px; }
+    .weather-card .temp { font-size: 1.8rem; }
+    .speech-bubble { font-size: 0.85rem; padding: 12px 16px; max-width: 260px; }
+  }
+
+  /* ── Night mode subtle dim ── */
+  body.night { background: linear-gradient(135deg, #2D1B69 0%, #1A1A4E 40%, #0D1B2A 100%); background-size: 400% 400%; }
+  body.night .weather-card { background: rgba(255,255,255,0.1); }
+  body.night .weather-card .city,
+  body.night .weather-card .temp,
+  body.night .weather-card .desc,
+  body.night .weather-card .detail { color: #D0C8E8; }
+  body.night .speech-bubble { background: rgba(30,20,50,0.85); color: #D0C8E8; border-color: rgba(150,130,180,0.4); }
+  body.night .speech-bubble::after { border-top-color: rgba(30,20,50,0.85); }
+  body.night .love-counter { background: rgba(30,20,50,0.65); color: #D0C8E8; }
+  body.night .love-counter .label { color: #A090C0; }
+  body.night .love-counter .days { color: #C9A0FF; }
+  body.night .time-display { color: #A090C0; }
+  body.night .header .title { background: linear-gradient(135deg, #C9A0FF, #FF9A9E, #A0C4FF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  body.night .header .subtitle { color: #A090C0; }
+
+  .refresh-hint {
+    text-align: center;
+    font-size: 0.65rem;
+    color: var(--text-light);
+    margin-top: -8px;
+    opacity: 0.6;
+    animation: fadeInUp 0.8s var(--bounce) 0.65s both;
+  }
+
+  /* ══════════════════════════════════════
+     Pet Dachshund System
+     ══════════════════════════════════════ */
+  .pet-dog {
+    position: fixed;
+    z-index: 999;
+    width: 170px;
+    height: 110px;
+    pointer-events: none;
+    will-change: left, top;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.18));
+  }
+  .pet-dog.walking {
+    animation: dogBounce 0.35s ease-in-out infinite;
+  }
+  .pet-dog.eating {
+    animation: dogNod 0.25s ease-in-out 3;
+  }
+  .pet-dog.happy {
+    animation: dogJump 0.4s ease-in-out 2;
+  }
+  .pet-dog-inner {
+    transition: transform 0.2s ease;
+  }
+  .pet-dog.facing-left .pet-dog-inner {
+    transform: scaleX(-1);
+  }
+  @keyframes dogBounce {
+    0%, 100% { margin-top: 0; }
+    50% { margin-top: -6px; }
+  }
+  @keyframes dogNod {
+    0%, 100% { margin-top: 0; }
+    50% { margin-top: 3px; }
+  }
+  @keyframes dogJump {
+    0%, 100% { margin-top: 0; }
+    30% { margin-top: -14px; }
+    60% { margin-top: -2px; }
+  }
+
+  /* Controls */
+  .pet-controls {
+    position: fixed;
+    z-index: 1000;
+    top: 110px;
+    right: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(10px);
+    border-radius: 18px;
+    padding: 10px 8px;
+    box-shadow: 0 2px 16px rgba(180,160,200,0.25);
+    animation: fadeInDown 0.6s var(--bounce) 0.8s both;
+  }
+  .pet-btn {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 2px solid rgba(200,180,210,0.4);
+    background: rgba(255,255,255,0.9);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+  }
+  .pet-btn:hover {
+    transform: scale(1.15);
+    border-color: #FF9A9E;
+    box-shadow: 0 2px 10px rgba(255,154,158,0.3);
+  }
+  .pet-btn:active {
+    transform: scale(0.9);
+  }
+  .pet-stat {
+    width: 30px; height: 4px;
+    background: #E8E0F0;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .pet-stat-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+  .pet-stat-fill.hunger { background: #FF9A9E; }
+  .pet-stat-fill.thirst { background: #6BA3FF; }
+  .pet-stat-fill.low { background: #FF5B6B; }
+  .pet-label {
+    font-size: 0.55rem;
+    color: var(--text-light);
+    margin-top: -2px;
+    text-align: center;
+  }
+  .pet-call-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(200,180,210,0.4);
+    background: rgba(255,255,255,0.9);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pet-call-btn:hover {
+    transform: scale(1.15);
+  }
+  .pet-sad-emoji {
+    position: fixed;
+    z-index: 1001;
+    pointer-events: none;
+    font-size: 1.2rem;
+    animation: floatUp 2s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-40px); }
+  }
+
+  @media (max-width: 480px) {
+    .pet-dog { width: 130px; height: 85px; }
+    .pet-controls { top: 90px; right: 4px; gap: 4px; padding: 8px 6px; }
+    .pet-btn { width: 32px; height: 32px; font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating decoration shapes -->
+<div class="floating-shapes" id="shapes"></div>
+
+<!-- ═══════════════ Pet Dachshund ═══════════════ -->
+<div class="pet-dog" id="petDog" style="left: calc(100vw - 185px); top: 6px;">
+  <div class="pet-dog-inner">
+    <svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="dgBod" cx="40%" cy="35%"><stop offset="0%" stop-color="#D4945C"/><stop offset="60%" stop-color="#B8753F"/><stop offset="100%" stop-color="#8B4E25"/></radialGradient>
+        <radialGradient id="dgBlk" cx="50%" cy="50%"><stop offset="0%" stop-color="#F5E0C8"/><stop offset="100%" stop-color="#E5C8A5"/></radialGradient>
+        <radialGradient id="dgPin" cx="50%" cy="40%"><stop offset="0%" stop-color="#FFC0B8"/><stop offset="100%" stop-color="#FFA898"/></radialGradient>
+      </defs>
+      <!-- ── Tail ── -->
+      <path d="M148 56 Q172 30 185 18" fill="none" stroke="#B8753F" stroke-width="8" stroke-linecap="round"/>
+      <path d="M175 26 Q182 16 187 12" fill="none" stroke="#D4945C" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+      <!-- ── Back legs ── -->
+      <rect x="108" y="78" width="12" height="20" rx="6" fill="#9E5828"/>
+      <rect x="128" y="78" width="12" height="20" rx="6" fill="#8B4E25"/>
+      <ellipse cx="114" cy="98" rx="8" ry="4.5" fill="#F5E0C8"/>
+      <ellipse cx="134" cy="98" rx="8" ry="4.5" fill="#F5E0C8"/>
+      <!-- ── Body (dachshund long body) ── -->
+      <ellipse cx="100" cy="62" rx="56" ry="23" fill="url(#dgBod)"/>
+      <ellipse cx="96" cy="72" rx="40" ry="10" fill="url(#dgBlk)" opacity="0.55"/>
+      <!-- Belly hair wisps -->
+      <path d="M62 78 Q68 88 74 80 Q80 90 86 81 Q92 91 98 82 Q104 90 110 81 Q116 88 122 80 Q128 87 134 78" fill="none" stroke="#E5C8A5" stroke-width="2.5" opacity="0.5" stroke-linecap="round"/>
+      <!-- ── Front legs ── -->
+      <rect x="56" y="78" width="12" height="20" rx="6" fill="#9E5828"/>
+      <rect x="74" y="78" width="12" height="20" rx="6" fill="#B8753F"/>
+      <ellipse cx="62" cy="98" rx="8" ry="4.5" fill="#F5E0C8"/>
+      <ellipse cx="80" cy="98" rx="8" ry="4.5" fill="#F5E0C8"/>
+      <!-- ── Head (larger, rounder -- Disney proportion) ── -->
+      <ellipse cx="44" cy="44" rx="26" ry="24" fill="url(#dgBod)"/>
+      <!-- Snout -->
+      <ellipse cx="22" cy="52" rx="18" ry="12" fill="#C9884E"/>
+      <ellipse cx="18" cy="48" rx="6.5" ry="5" fill="#2E1508"/>
+      <ellipse cx="16" cy="46" rx="3" ry="1.8" fill="#5A3020" opacity="0.35"/>
+      <!-- Mouth -->
+      <path d="M24 58 Q30 64 36 60" fill="none" stroke="#4A2815" stroke-width="1.5" stroke-linecap="round"/>
+      <!-- Tongue -->
+      <path d="M28 60 Q30 70 33 62" fill="url(#dgPin)" stroke="#FF9098" stroke-width="1"/>
+      <!-- ── BIG Disney eyes ── -->
+      <ellipse cx="36" cy="40" rx="8" ry="9" fill="#FFFFFF"/>
+      <ellipse cx="116" cy="44" rx="7" ry="8" fill="#FFFFFF" opacity="0"/>
+      <!-- Left eye -->
+      <ellipse cx="35" cy="41" rx="5" ry="5.5" fill="#2E1508"/>
+      <circle cx="33" cy="38" r="2.5" fill="#FFFFFF"/>
+      <circle cx="37" cy="40" r="1.4" fill="#FFFFFF"/>
+      <circle cx="35" cy="43" r="0.8" fill="#FFFFFF" opacity="0.6"/>
+      <!-- Right eye (smaller due to head angle, mock second eye) -->
+      <ellipse cx="52" cy="39" rx="4" ry="5" fill="#2E1508"/>
+      <circle cx="50" cy="37" r="2" fill="#FFFFFF"/>
+      <circle cx="54" cy="38" r="1" fill="#FFFFFF"/>
+      <!-- Eyebrows -->
+      <path d="M28 32 Q35 28 42 32" fill="none" stroke="#A06030" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M46 31 Q52 28 58 31" fill="none" stroke="#A06030" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- ── Floppy long-haired ear ── -->
+      <path d="M52 42 Q58 62 54 84 Q50 94 44 90 Q38 84 40 66 Q42 52 46 42 Z" fill="#9E5828"/>
+      <path d="M50 48 Q54 65 52 80" fill="none" stroke="#8B4E25" stroke-width="1.2" opacity="0.3"/>
+      <!-- Ear wisps -->
+      <path d="M42 82 Q38 90 36 86 M44 80 Q40 88 42 90 M46 84 Q42 92 44 94" fill="none" stroke="#7A3A15" stroke-width="1.8" opacity="0.35" stroke-linecap="round"/>
+      <!-- ── Collar ── -->
+      <rect x="40" y="58" width="24" height="6" rx="3" fill="#E8203C"/>
+      <circle cx="52" cy="63" r="3.5" fill="#FFD700" stroke="#E8A800" stroke-width="0.8"/>
+      <!-- ── Blush ── -->
+      <ellipse cx="48" cy="48" rx="6" ry="3.5" fill="#FFB8B8" opacity="0.4"/>
+    </svg>
+  </div>
+</div>
+
+<!-- Pet controls -->
+<div class="pet-controls" id="petControls">
+  <button class="pet-btn" id="btnFood" title="喂食">🥩</button>
+  <div class="pet-stat"><div class="pet-stat-fill hunger" id="hungerBar" style="width:100%"></div></div>
+  <span class="pet-label">饱饱</span>
+  <button class="pet-btn" id="btnWater" title="喂水">💧</button>
+  <div class="pet-stat"><div class="pet-stat-fill thirst" id="thirstBar" style="width:100%"></div></div>
+  <span class="pet-label">水水</span>
+  <button class="pet-call-btn" id="btnCall" title="叫回来">🏠</button>
+</div>
+
+<main class="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="hearts">💕</div>
+    <h1 class="title">小航咪 &nbsp;♥&nbsp; 小怡咪</h1>
+    <p class="subtitle">· 小概率双向事件 ·</p>
+  </div>
+
+  <!-- Weather -->
+  <div class="weather-row">
+    <div class="weather-card loading" id="card-wn">
+      <div class="card-bg">🏔️</div>
+      <div class="city">📍 渭南 <small>陕西</small></div>
+      <span class="icon-weather">--</span>
+      <div class="temp">--°</div>
+      <div class="desc">加载中...</div>
+      <div class="detail">
+        <span>💧 --%</span>
+        <span>🌬️ --km/h</span>
+      </div>
+    </div>
+    <div class="weather-card loading" id="card-cj">
+      <div class="card-bg">🏜️</div>
+      <div class="city">📍 昌吉 <small>新疆</small></div>
+      <span class="icon-weather">--</span>
+      <div class="temp">--°</div>
+      <div class="desc">加载中...</div>
+      <div class="detail">
+        <span>💧 --%</span>
+        <span>🌬️ --km/h</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Character + bubble -->
+  <div class="character-area">
+    <div class="bubble-wrapper">
+      <div class="speech-bubble" id="bubble">加载中...</div>
+    </div>
+    <div class="character" id="character"></div>
+  </div>
+
+  <!-- Time -->
+  <div class="time-display" id="timeDisplay"></div>
+
+  <!-- Love counter -->
+  <div class="love-counter">
+    <div class="label">💗 我们已经在一起</div>
+    <div class="days" id="loveDays">计算中...</div>
+  </div>
+
+  <p class="refresh-hint">天气每30分钟自动刷新</p>
+</main>
+
+<script>
+// ═══════════════════════════════════════
+//  Config
+// ═══════════════════════════════════════
+const START_DATE = new Date('2025-12-12'); // TODO: 改成你们的纪念日
+const WEINAN = { name: '渭南', region: '陕西', lat: 34.50, lon: 109.50, emoji: '🏔️' };
+const CHANGJI = { name: '昌吉', region: '新疆', lat: 44.01, lon: 87.31, emoji: '🏜️' };
+
+// ═══════════════════════════════════════
+//  Time Slots
+// ═══════════════════════════════════════
+function getTimeSlot() {
+  const h = new Date().getHours();
+  const m = new Date().getMinutes();
+  const t = h * 60 + m;
+
+  if (t < 360)  return 'night';       // 00:00 - 06:00
+  if (t < 479)  return 'dawn';        // 06:00 - 07:59
+  if (t < 660)  return 'morning';     // 07:59 - 11:00  (actually >= 479 && < 660)
+  if (t < 719)  return 'noon-gap';    // 11:00 - 11:59
+  if (t < 1080) return 'afternoon';   // 11:59 - 18:00 (>= 719 && < 1080)
+  if (t < 1139) return 'dusk-gap';    // 18:00 - 18:59
+  return 'evening';                    // 18:59 - 23:59
+}
+
+function getGreeting(slot) {
+  switch (slot) {
+    case 'night':     return '你怎么还不睡觉小宝宝？';
+    case 'dawn':      return '天快亮啦，再睡一会儿吧小宝宝~';
+    case 'morning':   return '早上好呀小宝宝！';
+    case 'noon-gap':  return '该吃午饭啦，要好好吃饭哦小宝宝~';
+    case 'afternoon': return '想我了吗小宝宝？';
+    case 'dusk-gap':  return '傍晚啦，今天的晚霞替我吻你~';
+    case 'evening':   return '想我了就请打给我，么么哒~';
+    default:          return '每一天都想你~';
+  }
+}
+
+function getCharacterSVG(slot) {
+  switch (slot) {
+    case 'night':     return angryHelloKitty();
+    case 'dawn':      return sleepyPochacco();
+    case 'morning':   return happyKuromi();
+    case 'noon-gap':  return happyPompompurin();
+    case 'afternoon': return happyCinnamoroll();
+    case 'dusk-gap':  return melodyDusk();
+    case 'evening':   return heartMelody();
+    default:          return happyCinnamoroll();
+  }
+}
+
+// ═══════════════════════════════════════
+//  Sanrio Official Character SVGs
+// ═══════════════════════════════════════
+
+// ── Hello Kitty · Angry · Night (00:00-06:00) ──
+function angryHelloKitty() {
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="hk1f" cx="50%" cy="38%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#F5EDF2"/></radialGradient>
+    <radialGradient id="hk1b" cx="50%" cy="50%"><stop offset="0%" stop-color="#FFB8B8"/><stop offset="100%" stop-color="#FFD1DC" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- Ears -->
+  <path d="M50 65 Q42 22 64 30 Q74 34 74 52 Z" fill="url(#hk1f)" stroke="#E5D5E5" stroke-width="1"/>
+  <path d="M52 59 Q46 30 62 38 Q68 44 68 54 Z" fill="#FFD8E2" opacity="0.7"/>
+  <path d="M150 65 Q158 22 136 30 Q126 34 126 52 Z" fill="url(#hk1f)" stroke="#E5D5E5" stroke-width="1"/>
+  <path d="M148 59 Q154 30 138 38 Q132 44 132 54 Z" fill="#FFD8E2" opacity="0.7"/>
+  <!-- Head -->
+  <ellipse cx="100" cy="108" rx="66" ry="58" fill="url(#hk1f)" stroke="#E5D5E5" stroke-width="1.2"/>
+  <!-- Bow on RIGHT ear (her right = viewer left) -->
+  <g transform="translate(48, 50)">
+    <ellipse cx="-13" cy="-3" rx="15" ry="10" fill="#E8203C" transform="rotate(-25)"/>
+    <ellipse cx="13" cy="-3" rx="15" ry="10" fill="#E8203C" transform="rotate(25)"/>
+    <circle cx="0" cy="0" r="9" fill="#E8203C"/>
+    <circle cx="0" cy="0" r="4" fill="#FFCC00"/>
+    <circle cx="-2" cy="-2" r="1.5" fill="#FFFFFF" opacity="0.3"/>
+  </g>
+  <!-- Hello Kitty face -->
+  <!-- Eyes -- angry slanted -->
+  <g stroke="#1A1A1A" stroke-width="4" stroke-linecap="round">
+    <line x1="66" y1="90" x2="88" y2="100"/>
+    <line x1="88" y1="90" x2="66" y2="100"/>
+    <line x1="112" y1="90" x2="134" y2="100"/>
+    <line x1="134" y1="90" x2="112" y2="100"/>
+  </g>
+  <!-- Nose -->
+  <ellipse cx="100" cy="112" rx="5" ry="3.5" fill="#F5C842"/>
+  <!-- NO mouth by design -->
+  <!-- Whiskers -->
+  <g stroke="#C8B8D0" stroke-width="1.8" stroke-linecap="round">
+    <line x1="16" y1="98" x2="56" y2="103"/>
+    <line x1="14" y1="112" x2="54" y2="112"/>
+    <line x1="16" y1="126" x2="56" y2="121"/>
+    <line x1="184" y1="98" x2="144" y2="103"/>
+    <line x1="186" y1="112" x2="146" y2="112"/>
+    <line x1="184" y1="126" x2="144" y2="121"/>
+  </g>
+  <!-- Blush -->
+  <ellipse cx="54" cy="114" rx="13" ry="7" fill="url(#hk1b)" opacity="0.5"/>
+  <ellipse cx="146" cy="114" rx="13" ry="7" fill="url(#hk1b)" opacity="0.5"/>
+  <!-- Anger mark -->
+  <circle cx="156" cy="202" r="22" fill="#FF3B5C" opacity="0"/><text x="140" y="54" font-size="26">💢</text>
+</svg>`;
+}
+
+// ── Pochacco · Sleepy · Dawn (06:00-07:59) ──
+function sleepyPochacco() {
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="pc1f" cx="48%" cy="40%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#F2F0F5"/></radialGradient>
+    <radialGradient id="pc1b" cx="50%" cy="50%"><stop offset="0%" stop-color="#FFB8C0"/><stop offset="100%" stop-color="#FFD8E0" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- Big black floppy ears -->
+  <ellipse cx="40" cy="58" rx="20" ry="28" fill="#1A1A1A" transform="rotate(-18 40 58)"/>
+  <ellipse cx="160" cy="58" rx="20" ry="28" fill="#1A1A1A" transform="rotate(18 160 58)"/>
+  <!-- Head -->
+  <ellipse cx="100" cy="105" rx="58" ry="54" fill="url(#pc1f)" stroke="#E0DCE5" stroke-width="1"/>
+  <!-- Sleepy closed eyes -->
+  <path d="M68 96 Q78 88 88 96" fill="none" stroke="#1A1A1A" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M112 96 Q122 88 132 96" fill="none" stroke="#1A1A1A" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Small nose -->
+  <ellipse cx="100" cy="110" rx="4" ry="3" fill="#1A1A1A"/>
+  <!-- Tiny mouth -->
+  <path d="M96 118 Q100 120 104 118" fill="none" stroke="#1A1A1A" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
+  <!-- Blush -->
+  <ellipse cx="56" cy="112" rx="11" ry="6" fill="url(#pc1b)" opacity="0.45"/>
+  <ellipse cx="144" cy="112" rx="11" ry="6" fill="url(#pc1b)" opacity="0.45"/>
+  <!-- Red collar -->
+  <rect x="72" y="140" width="56" height="8" rx="3" fill="#E8203C"/>
+  <!-- Zzz -->
+  <text x="136" y="52" font-size="13" fill="#888" opacity="0.5">z</text>
+  <text x="150" y="38" font-size="17" fill="#888" opacity="0.35">z</text>
+</svg>`;
+}
+
+// ── Kuromi · Happy · Morning (07:59-11:00) ──
+function happyKuromi() {
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="kr2f" cx="48%" cy="42%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#F5EEF2"/></radialGradient>
+    <radialGradient id="kr2b" cx="50%" cy="50%"><stop offset="0%" stop-color="#FFB0C0"/><stop offset="100%" stop-color="#FFD4DE" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- Black jester hat -->
+  <path d="M38 64 Q20 10 48 8 Q44 -4 62 4 Q58 -10 78 0 Q76 -14 96 -2 Q94 -16 110 0 Q108 -10 122 4 Q120 -4 138 8 Q134 -2 156 12 Q160 20 162 64 Z" fill="#1E0E36" stroke="#110620" stroke-width="1"/>
+  <!-- Pink skull -->
+  <ellipse cx="98" cy="18" rx="9.5" ry="10.5" fill="#FF5B82"/>
+  <circle cx="93" cy="15" r="2.8" fill="#1E0E36"/>
+  <circle cx="103" cy="15" r="2.8" fill="#1E0E36"/>
+  <path d="M91 22 Q98 26 105 22" fill="none" stroke="#1E0E36" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="91" y1="24" x2="89" y2="27" stroke="#1E0E36" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="105" y1="24" x2="107" y2="27" stroke="#1E0E36" stroke-width="1.4" stroke-linecap="round"/>
+  <!-- Pointed ears -->
+  <path d="M44 68 Q28 22 54 40 Q62 50 64 64 Z" fill="url(#kr2f)" stroke="#E0D0E0" stroke-width="1"/>
+  <path d="M156 68 Q172 22 146 40 Q138 50 136 64 Z" fill="url(#kr2f)" stroke="#E0D0E0" stroke-width="1"/>
+  <path d="M45 62 Q36 34 54 44 Q60 52 60 60 Z" fill="#FFD4DE" opacity="0.5"/>
+  <path d="M155 62 Q164 34 146 44 Q140 52 140 60 Z" fill="#FFD4DE" opacity="0.5"/>
+  <!-- Face -->
+  <ellipse cx="100" cy="108" rx="56" ry="52" fill="url(#kr2f)" stroke="#E0D0E0" stroke-width="1"/>
+  <!-- Happy eyes -->
+  <ellipse cx="76" cy="98" rx="11" ry="12" fill="#1E0E36"/>
+  <ellipse cx="124" cy="98" rx="11" ry="12" fill="#1E0E36"/>
+  <circle cx="72" cy="93" r="4" fill="#FFFFFF"/>
+  <circle cx="120" cy="93" r="4" fill="#FFFFFF"/>
+  <circle cx="79" cy="101" r="2" fill="#FFFFFF" opacity="0.7"/>
+  <circle cx="127" cy="101" r="2" fill="#FFFFFF" opacity="0.7"/>
+  <!-- Lashes -->
+  <path d="M65 93 Q62 87 68 88" fill="none" stroke="#1E0E36" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M135 93 Q132 87 138 88" fill="none" stroke="#1E0E36" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Nose -->
+  <ellipse cx="100" cy="112" rx="3.5" ry="2.5" fill="#FFA8B5"/>
+  <!-- Happy mouth -->
+  <path d="M86 120 Q94 134 100 131 Q106 134 114 120 Z" fill="#FF5B82"/>
+  <!-- Blush -->
+  <ellipse cx="54" cy="113" rx="12" ry="6" fill="url(#kr2b)" opacity="0.5"/>
+  <ellipse cx="146" cy="113" rx="12" ry="6" fill="url(#kr2b)" opacity="0.5"/>
+  <!-- Sparkles -->
+  <text x="20" y="76" font-size="12" fill="#FFD700" opacity="0.7">✦</text>
+  <text x="164" y="68" font-size="10" fill="#FFD700" opacity="0.5">✦</text>
+</svg>`;
+}
+
+// ── Pompompurin · Happy · Noon (11:00-11:59) ──
+function happyPompompurin() {
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="pp1f" cx="48%" cy="38%"><stop offset="0%" stop-color="#FDE4B3"/><stop offset="100%" stop-color="#E8C07A"/></radialGradient>
+    <radialGradient id="pp1b" cx="50%" cy="50%"><stop offset="0%" stop-color="#F0B878"/><stop offset="100%" stop-color="#E8C080" stop-opacity="0"/></radialGradient>
+    <radialGradient id="pp1br" cx="50%" cy="50%"><stop offset="0%" stop-color="#E8956A"/><stop offset="100%" stop-color="#F0B878" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- Floppy ears -->
+  <ellipse cx="32" cy="70" rx="20" ry="26" fill="url(#pp1f)" stroke="#D4A862" stroke-width="1" transform="rotate(-22 32 70)"/>
+  <ellipse cx="168" cy="70" rx="20" ry="26" fill="url(#pp1f)" stroke="#D4A862" stroke-width="1" transform="rotate(22 168 70)"/>
+  <!-- Head -->
+  <ellipse cx="100" cy="105" rx="62" ry="56" fill="url(#pp1f)" stroke="#D4A862" stroke-width="1.2"/>
+  <!-- Brown beret -->
+  <ellipse cx="100" cy="38" rx="40" ry="14" fill="#7B4A2E"/>
+  <ellipse cx="100" cy="34" rx="32" ry="10" fill="#8B5A3E"/>
+  <circle cx="100" cy="26" r="6" fill="#7B4A2E"/>
+  <!-- Eyes -->
+  <circle cx="78" cy="96" r="5.5" fill="#1A1A1A"/>
+  <circle cx="122" cy="96" r="5.5" fill="#1A1A1A"/>
+  <circle cx="76" cy="93" r="2" fill="#FFF"/>
+  <circle cx="120" cy="93" r="2" fill="#FFF"/>
+  <!-- Nose -->
+  <ellipse cx="100" cy="110" rx="6" ry="4.5" fill="#5A3A25"/>
+  <ellipse cx="98" cy="108" rx="2.5" ry="1.5" fill="#8A6A55" opacity="0.4"/>
+  <!-- Happy mouth -->
+  <path d="M88 118 Q100 130 112 118" fill="none" stroke="#5A3A25" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M94 120 Q100 128 106 120" fill="#F0A0A0" opacity="0.5"/>
+  <!-- Blush -->
+  <ellipse cx="56" cy="112" rx="12" ry="6" fill="url(#pp1b)" opacity="0.4"/>
+  <ellipse cx="144" cy="112" rx="12" ry="6" fill="url(#pp1b)" opacity="0.4"/>
+</svg>`;
+}
+
+// ── Cinnamoroll · Happy · Afternoon (11:59-18:00) ──
+function happyCinnamoroll() {
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="cr2f" cx="48%" cy="38%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="80%" stop-color="#FAFAFE"/><stop offset="100%" stop-color="#EDF0FA"/></radialGradient>
+    <radialGradient id="cr2b" cx="50%" cy="50%"><stop offset="0%" stop-color="#FFB2C2"/><stop offset="100%" stop-color="#FFD8E2" stop-opacity="0"/></radialGradient>
+    <radialGradient id="cr2e" cx="50%" cy="30%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#E0ECFF"/></radialGradient>
+  </defs>
+  <!-- Long flying ears -->
+  <path d="M54 68 Q16 24 34 12 Q54 0 70 30 Q80 48 76 60" fill="url(#cr2e)" stroke="#D0D8F0" stroke-width="1.2"/>
+  <path d="M146 68 Q184 24 166 12 Q146 0 130 30 Q120 48 124 60" fill="url(#cr2e)" stroke="#D0D8F0" stroke-width="1.2"/>
+  <!-- Blue ear tips -->
+  <ellipse cx="36" cy="16" rx="15" ry="9" fill="#B0D4F8" opacity="0.6" transform="rotate(-35 36 16)"/>
+  <ellipse cx="164" cy="16" rx="15" ry="9" fill="#B0D4F8" opacity="0.6" transform="rotate(35 164 16)"/>
+  <!-- Head - fluffy -->
+  <ellipse cx="100" cy="108" rx="60" ry="56" fill="url(#cr2f)" stroke="#D8DCF0" stroke-width="1.2"/>
+  <!-- Cheek fluff -->
+  <ellipse cx="46" cy="108" rx="14" ry="16" fill="#FFFFFF" opacity="0.8"/>
+  <ellipse cx="154" cy="108" rx="14" ry="16" fill="#FFFFFF" opacity="0.8"/>
+  <!-- Big blue sparkle eyes -->
+  <ellipse cx="74" cy="97" rx="10.5" ry="12" fill="#5B8DEF"/>
+  <ellipse cx="126" cy="97" rx="10.5" ry="12" fill="#5B8DEF"/>
+  <ellipse cx="74" cy="97" rx="7.5" ry="9.5" fill="#3D6BD0"/>
+  <ellipse cx="126" cy="97" rx="7.5" ry="9.5" fill="#3D6BD0"/>
+  <!-- Catchlights -->
+  <circle cx="70" cy="91" r="4" fill="#FFFFFF"/>
+  <circle cx="122" cy="91" r="4" fill="#FFFFFF"/>
+  <circle cx="77" cy="100" r="2.2" fill="#FFFFFF" opacity="0.5"/>
+  <circle cx="129" cy="100" r="2.2" fill="#FFFFFF" opacity="0.5"/>
+  <!-- Nose -->
+  <ellipse cx="100" cy="112" rx="4.5" ry="3" fill="#FFB0B8"/>
+  <!-- Happy mouth -->
+  <path d="M90 118 Q96 130 100 129 Q104 130 110 118" fill="none" stroke="#8898C4" stroke-width="2" stroke-linecap="round"/>
+  <path d="M94 120 Q100 128 106 120" fill="#FFA0AD" opacity="0.5"/>
+  <!-- Blush -->
+  <ellipse cx="52" cy="113" rx="12" ry="7" fill="url(#cr2b)" opacity="0.5"/>
+  <ellipse cx="148" cy="113" rx="12" ry="7" fill="url(#cr2b)" opacity="0.5"/>
+  <!-- Hearts -->
+  <text x="150" y="48" font-size="15" fill="#FF6B8A" opacity="0.6">♥</text>
+  <text x="30" y="58" font-size="10" fill="#FF9A9E" opacity="0.45">♥</text>
+</svg>`;
+}
+
+// ── My Melody · Sweet · Dusk (18:00-18:59) ──
+function melodyDusk() {
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="mm3h" cx="45%" cy="30%"><stop offset="0%" stop-color="#FFC0D0"/><stop offset="60%" stop-color="#FF9BB5"/><stop offset="100%" stop-color="#EE7898"/></radialGradient>
+    <radialGradient id="mm3f" cx="48%" cy="42%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#FFF8F8"/></radialGradient>
+    <radialGradient id="mm3b" cx="50%" cy="50%"><stop offset="0%" stop-color="#FFA0B0"/><stop offset="100%" stop-color="#FFD4DE" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- Sunset glow -->
+  <circle cx="100" cy="100" r="80" fill="#FFD8C0" opacity="0.1"/>
+  <!-- Pink hood -->
+  <path d="M44 94 Q38 48 56 28 Q80 4 100 3 Q120 4 144 28 Q162 48 156 94 Q154 72 146 56 Q134 26 100 18 Q66 26 54 56 Q46 72 44 94 Z" fill="url(#mm3h)"/>
+  <!-- White scalloped hood trim -->
+  <path d="M44 90 Q46 98 52 93 Q58 88 64 96 Q70 104 76 94 Q82 84 88 96 Q94 108 100 96 Q106 84 112 96 Q118 108 124 96 Q130 84 136 96 Q142 108 148 96 Q152 88 156 90" fill="none" stroke="#FFF" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Floppy ears -->
+  <ellipse cx="46" cy="104" rx="11" ry="21" fill="url(#mm3h)" transform="rotate(-18 46 104)"/>
+  <ellipse cx="46" cy="104" rx="6" ry="14" fill="#EE7898" transform="rotate(-18 46 104)" opacity="0.35"/>
+  <ellipse cx="154" cy="104" rx="11" ry="21" fill="url(#mm3h)" transform="rotate(18 154 104)"/>
+  <ellipse cx="154" cy="104" rx="6" ry="14" fill="#EE7898" transform="rotate(18 154 104)" opacity="0.35"/>
+  <!-- Face -->
+  <ellipse cx="100" cy="114" rx="42" ry="38" fill="url(#mm3f)" stroke="#F0D8DE" stroke-width="1"/>
+  <!-- Bow -->
+  <g transform="translate(138, 52)">
+    <ellipse cx="-10" cy="-3" rx="10" ry="6.5" fill="#FF6B8A" transform="rotate(-22)"/>
+    <ellipse cx="10" cy="-3" rx="10" ry="6.5" fill="#FF6B8A" transform="rotate(22)"/>
+    <circle cx="0" cy="0" r="6.5" fill="#FF8FA0"/>
+    <circle cx="0" cy="0" r="2.8" fill="#FFD700"/>
+  </g>
+  <!-- Sweet eyes -->
+  <ellipse cx="82" cy="106" rx="4.8" ry="5.8" fill="#332233"/>
+  <ellipse cx="118" cy="106" rx="4.8" ry="5.8" fill="#332233"/>
+  <circle cx="80" cy="103" r="2" fill="#FFF"/>
+  <circle cx="116" cy="103" r="2" fill="#FFF"/>
+  <path d="M77 102 Q75 99 79 100" fill="none" stroke="#332233" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M113 102 Q111 99 115 100" fill="none" stroke="#332233" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Nose -->
+  <ellipse cx="100" cy="116" rx="3" ry="2.3" fill="#F5B842"/>
+  <!-- Sweet smile -->
+  <path d="M92 122 Q100 128 108 122" fill="none" stroke="#332233" stroke-width="2" stroke-linecap="round"/>
+  <!-- Blush -->
+  <ellipse cx="64" cy="116" rx="11" ry="5.5" fill="url(#mm3b)" opacity="0.45"/>
+  <ellipse cx="136" cy="116" rx="11" ry="5.5" fill="url(#mm3b)" opacity="0.45"/>
+  <!-- Sparkle -->
+  <text x="155" y="48" font-size="11" fill="#FFB366" opacity="0.5">✧</text>
+</svg>`;
+}
+
+// ── My Melody · Love · Evening (18:59-23:59) ──
+function heartMelody() {
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="mm4h" cx="45%" cy="30%"><stop offset="0%" stop-color="#FFB8CA"/><stop offset="60%" stop-color="#FF95B0"/><stop offset="100%" stop-color="#F07290"/></radialGradient>
+    <radialGradient id="mm4f" cx="48%" cy="42%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#FFF5F5"/></radialGradient>
+    <radialGradient id="mm4b" cx="50%" cy="50%"><stop offset="0%" stop-color="#FF96A8"/><stop offset="100%" stop-color="#FFD0DC" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- Hood -->
+  <path d="M44 94 Q38 48 56 28 Q80 4 100 3 Q120 4 144 28 Q162 48 156 94 Q154 72 146 56 Q134 26 100 18 Q66 26 54 56 Q46 72 44 94 Z" fill="url(#mm4h)"/>
+  <path d="M44 90 Q46 98 52 93 Q58 88 64 96 Q70 104 76 94 Q82 84 88 96 Q94 108 100 96 Q106 84 112 96 Q118 108 124 96 Q130 84 136 96 Q142 108 148 96 Q152 88 156 90" fill="none" stroke="#FFF" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Floppy ears -->
+  <ellipse cx="46" cy="104" rx="11" ry="21" fill="url(#mm4h)" transform="rotate(-18 46 104)"/>
+  <ellipse cx="46" cy="104" rx="6" ry="14" fill="#F07290" transform="rotate(-18 46 104)" opacity="0.35"/>
+  <ellipse cx="154" cy="104" rx="11" ry="21" fill="url(#mm4h)" transform="rotate(18 154 104)"/>
+  <ellipse cx="154" cy="104" rx="6" ry="14" fill="#F07290" transform="rotate(18 154 104)" opacity="0.35"/>
+  <!-- Face -->
+  <ellipse cx="100" cy="114" rx="42" ry="38" fill="url(#mm4f)" stroke="#F0D8DE" stroke-width="1"/>
+  <!-- Bow -->
+  <g transform="translate(138, 52)">
+    <ellipse cx="-10" cy="-3" rx="10" ry="6.5" fill="#FF5B7B" transform="rotate(-22)"/>
+    <ellipse cx="10" cy="-3" rx="10" ry="6.5" fill="#FF5B7B" transform="rotate(22)"/>
+    <circle cx="0" cy="0" r="6.5" fill="#FF6B8A"/>
+    <circle cx="0" cy="0" r="2.8" fill="#FFD700"/>
+  </g>
+  <!-- Loving eyes -->
+  <ellipse cx="82" cy="105" rx="5" ry="6" fill="#332233"/>
+  <ellipse cx="118" cy="105" rx="5" ry="6" fill="#332233"/>
+  <circle cx="80" cy="102" r="2.2" fill="#FFF"/>
+  <circle cx="116" cy="102" r="2.2" fill="#FFF"/>
+  <path d="M77 101 Q75 98 79 99" fill="none" stroke="#332233" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M113 101 Q111 98 115 99" fill="none" stroke="#332233" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Nose -->
+  <ellipse cx="100" cy="115" rx="3" ry="2.3" fill="#F5B842"/>
+  <!-- Loving smile -->
+  <path d="M91 121 Q100 128 109 121" fill="none" stroke="#332233" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Deep blush -->
+  <ellipse cx="63" cy="115" rx="12" ry="6" fill="url(#mm4b)" opacity="0.55"/>
+  <ellipse cx="137" cy="115" rx="12" ry="6" fill="url(#mm4b)" opacity="0.55"/>
+  <!-- Phone -->
+  <rect x="41" y="130" width="19" height="28" rx="4" fill="#FFD0DA" stroke="#FFB3C0" stroke-width="1.5"/>
+  <rect x="46" y="135" width="9" height="14" rx="1.5" fill="#FFF" opacity="0.6"/>
+  <!-- Hearts floating -->
+  <text x="153" y="45" font-size="16" fill="#FF3B5C" opacity="0.65">♥</text>
+  <text x="22" y="50" font-size="12" fill="#FF6B8A" opacity="0.45">♥</text>
+  <text x="42" y="30" font-size="9" fill="#FF9A9E" opacity="0.35">♥</text>
+  <text x="166" y="68" font-size="10" fill="#FF6B8A" opacity="0.4">♥</text>
+</svg>`;
+}
+
+// ═══════════════════════════════════════
+//  Weather API
+// ═══════════════════════════════════════
+const WMO_CODES = {
+  0:  { icon: '☀️', desc: '晴天' },
+  1:  { icon: '🌤️', desc: '少云' },
+  2:  { icon: '⛅', desc: '多云' },
+  3:  { icon: '☁️', desc: '阴天' },
+  45: { icon: '🌫️', desc: '雾' },
+  48: { icon: '🌫️', desc: '雾凇' },
+  51: { icon: '🌦️', desc: '小雨' },
+  53: { icon: '🌦️', desc: '小雨' },
+  55: { icon: '🌧️', desc: '中雨' },
+  61: { icon: '🌧️', desc: '小雨' },
+  63: { icon: '🌧️', desc: '中雨' },
+  65: { icon: '🌧️', desc: '大雨' },
+  71: { icon: '🌨️', desc: '小雪' },
+  73: { icon: '🌨️', desc: '中雪' },
+  75: { icon: '❄️', desc: '大雪' },
+  77: { icon: '❄️', desc: '雪粒' },
+  80: { icon: '🌦️', desc: '阵雨' },
+  81: { icon: '🌧️', desc: '中阵雨' },
+  82: { icon: '⛈️', desc: '大暴雨' },
+  85: { icon: '🌨️', desc: '阵雪' },
+  86: { icon: '❄️', desc: '大雪' },
+  95: { icon: '⛈️', desc: '雷暴' },
+  96: { icon: '⛈️', desc: '雷暴+冰雹' },
+  99: { icon: '⛈️', desc: '强雷暴' },
+};
+
+async function fetchWeather(city, cardId) {
+  const card = document.getElementById(cardId);
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia/Shanghai`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw new Error('API error');
+    const data = await res.json();
+    const c = data.current;
+    const w = WMO_CODES[c.weather_code] || { icon: '🌈', desc: '未知' };
+
+    card.classList.remove('loading');
+    card.querySelector('.icon-weather').textContent = w.icon;
+    card.querySelector('.temp').innerHTML = `${c.temperature_2m}°`;
+    card.querySelector('.desc').textContent = `${w.desc}`;
+    card.querySelector('.detail').innerHTML = `
+      <span>💧 ${c.relative_humidity_2m}%</span>
+      <span>🌬️ ${c.wind_speed_10m} km/h</span>
+    `;
+  } catch (e) {
+    console.warn(`Weather fetch failed for ${city.name}:`, e.message);
+    card.classList.remove('loading');
+    card.querySelector('.icon-weather').textContent = '📡';
+    card.querySelector('.temp').innerHTML = '--°';
+    card.querySelector('.desc').textContent = '暂无数据';
+    card.querySelector('.detail').innerHTML = '<span>请检查网络</span>';
+  }
+}
+
+function refreshWeather() {
+  fetchWeather(WEINAN, 'card-wn');
+  fetchWeather(CHANGJI, 'card-cj');
+}
+
+// ═══════════════════════════════════════
+//  UI Updates
+// ═══════════════════════════════════════
+function updateCharacter() {
+  const slot = getTimeSlot();
+  const greeting = getGreeting(slot);
+  const svg = getCharacterSVG(slot);
+
+  document.getElementById('bubble').textContent = greeting;
+  document.getElementById('character').innerHTML = svg;
+
+  // Night mode
+  const h = new Date().getHours();
+  document.body.classList.toggle('night', h >= 20 || h < 5);
+}
+
+function updateTime() {
+  const now = new Date();
+  const str = now.toLocaleString('zh-CN', {
+    year: 'numeric', month: 'long', day: 'numeric',
+    weekday: 'long', hour: '2-digit', minute: '2-digit', second: '2-digit',
+  });
+  document.getElementById('timeDisplay').textContent = str;
+}
+
+function updateLoveDays() {
+  const now = new Date();
+  const diff = Math.floor((now - START_DATE) / (1000 * 60 * 60 * 24));
+  document.getElementById('loveDays').textContent = `${diff} 天`;
+}
+
+// ═══════════════════════════════════════
+//  Floating shapes
+// ═══════════════════════════════════════
+function createShapes() {
+  const container = document.getElementById('shapes');
+  const colors = ['#FFD1DC', '#E8D5F5', '#C1F0DB', '#FFE0C2', '#C9E8FC', '#FFF5C0', '#FFB3B3'];
+  for (let i = 0; i < 15; i++) {
+    const shape = document.createElement('div');
+    shape.className = 'shape';
+    shape.style.left = Math.random() * 100 + '%';
+    shape.style.top = Math.random() * 100 + '%';
+    shape.style.width = (20 + Math.random() * 50) + 'px';
+    shape.style.height = shape.style.width;
+    shape.style.background = colors[Math.floor(Math.random() * colors.length)];
+    shape.style.animationDelay = Math.random() * 8 + 's';
+    shape.style.animationDuration = (6 + Math.random() * 10) + 's';
+    container.appendChild(shape);
+  }
+}
+
+// ═══════════════════════════════════════
+//  Pet Dachshund System
+// ═══════════════════════════════════════
+const DOG = {
+  el: null, inner: null,
+  x: 0, y: 0,
+  hunger: 100, thirst: 100,
+  walking: false,
+  homeX: 0, homeY: 0,
+  idleTimer: null, statTimer: null,
+};
+
+function initPet() {
+  DOG.el = document.getElementById('petDog');
+  DOG.inner = DOG.el.querySelector('.pet-dog-inner');
+  DOG.x = DOG.el.offsetLeft;
+  DOG.y = DOG.el.offsetTop;
+  DOG.homeX = DOG.x;
+  DOG.homeY = DOG.y;
+
+  document.addEventListener('click', onPageClick);
+  document.getElementById('btnFood').addEventListener('click', e => { e.stopPropagation(); feedDog(); });
+  document.getElementById('btnWater').addEventListener('click', e => { e.stopPropagation(); waterDog(); });
+  document.getElementById('btnCall').addEventListener('click', e => { e.stopPropagation(); callDogHome(); });
+
+  DOG.statTimer = setInterval(() => {
+    DOG.hunger = Math.max(0, DOG.hunger - 1);
+    DOG.thirst = Math.max(0, DOG.thirst - 1);
+    updateStatBars();
+    if (DOG.hunger < 20 || DOG.thirst < 20) showSadEmoji();
+  }, 60000);
+
+  startIdleRoam();
+}
+
+function onPageClick(e) {
+  if (e.target.closest('.pet-controls') || e.target.closest('.pet-dog')) return;
+  moveDogTo(e.clientX - 80, e.clientY - 48);
+}
+
+function moveDogTo(tx, ty) {
+  clearTimeout(DOG.idleTimer);
+  DOG.walking = true;
+
+  const bw = DOG.el.offsetWidth;
+  const bh = DOG.el.offsetHeight;
+  const cx = Math.max(0, Math.min(window.innerWidth - bw, tx + (Math.random() - 0.5) * 40));
+  const cy = Math.max(0, Math.min(window.innerHeight - bh, ty + (Math.random() - 0.5) * 24));
+
+  if (cx < DOG.x) DOG.el.classList.add('facing-left');
+  else DOG.el.classList.remove('facing-left');
+
+  DOG.el.classList.add('walking');
+
+  const dist = Math.hypot(cx - DOG.x, cy - DOG.y);
+  const speed = 180;
+  const dur = Math.max(0.25, dist / speed);
+
+  DOG.el.style.transition = `left ${dur}s linear, top ${dur}s linear`;
+  DOG.el.style.left = cx + 'px';
+  DOG.el.style.top = cy + 'px';
+  DOG.x = cx; DOG.y = cy;
+
+  setTimeout(() => {
+    DOG.el.classList.remove('walking');
+    DOG.walking = false;
+    sniffSpot();
+    startIdleRoam();
+  }, dur * 1000 + 50);
+}
+
+function sniffSpot() {
+  if (DOG.walking) return;
+  DOG.el.style.transition = 'left 0.4s ease, top 0.4s ease';
+  const sx = DOG.x + (Math.random() - 0.5) * 28;
+  const sy = DOG.y + (Math.random() - 0.5) * 14;
+  DOG.el.style.left = sx + 'px';
+  DOG.el.style.top = sy + 'px';
+  setTimeout(() => {
+    if (DOG.walking) return;
+    DOG.el.style.left = DOG.x + 'px';
+    DOG.el.style.top = DOG.y + 'px';
+  }, 500);
+}
+
+function startIdleRoam() {
+  clearTimeout(DOG.idleTimer);
+  DOG.idleTimer = setTimeout(() => {
+    if (DOG.walking) return;
+    const rx = DOG.homeX + (Math.random() - 0.5) * 200;
+    const ry = DOG.homeY + (Math.random() - 0.5) * 100;
+    const cx = Math.max(0, Math.min(window.innerWidth - 170, rx));
+    const cy = Math.max(0, Math.min(window.innerHeight - 96, ry));
+    moveDogTo(cx, cy);
+  }, 15000 + Math.random() * 25000);
+}
+
+function feedDog() {
+  DOG.hunger = Math.min(100, DOG.hunger + 40);
+  updateStatBars();
+  DOG.el.classList.add('happy');
+  showFloatEmoji('🍖');
+  setTimeout(() => DOG.el.classList.remove('happy'), 900);
+  if (!DOG.walking) moveDogTo(DOG.x + (Math.random() - 0.5) * 40, DOG.y + (Math.random() - 0.5) * 20);
+}
+
+function waterDog() {
+  DOG.thirst = Math.min(100, DOG.thirst + 40);
+  updateStatBars();
+  DOG.el.classList.add('happy');
+  showFloatEmoji('💧');
+  setTimeout(() => DOG.el.classList.remove('happy'), 900);
+  if (!DOG.walking) moveDogTo(DOG.x + (Math.random() - 0.5) * 40, DOG.y + (Math.random() - 0.5) * 20);
+}
+
+function callDogHome() {
+  moveDogTo(DOG.homeX, DOG.homeY);
+}
+
+function updateStatBars() {
+  const hb = document.getElementById('hungerBar');
+  const tb = document.getElementById('thirstBar');
+  hb.style.width = DOG.hunger + '%';
+  tb.style.width = DOG.thirst + '%';
+  hb.classList.toggle('low', DOG.hunger < 30);
+  tb.classList.toggle('low', DOG.thirst < 30);
+}
+
+function showSadEmoji() {
+  if (DOG.hunger < 10) showFloatEmoji('🥺');
+  else if (DOG.hunger < 20) showFloatEmoji('😟');
+}
+
+function showFloatEmoji(emoji) {
+  const span = document.createElement('span');
+  span.className = 'pet-sad-emoji';
+  span.textContent = emoji;
+  span.style.left = (DOG.x + 60) + 'px';
+  span.style.top = (DOG.y - 10) + 'px';
+  document.body.appendChild(span);
+  setTimeout(() => span.remove(), 2100);
+}
+
+// ═══════════════════════════════════════
+//  Init
+// ═══════════════════════════════════════
+function init() {
+  createShapes();
+  refreshWeather();
+  updateCharacter();
+  updateTime();
+  updateLoveDays();
+  initPet();
+
+  setInterval(refreshWeather, 30 * 60 * 1000);
+  setInterval(() => {
+    updateCharacter();
+    updateTime();
+    updateLoveDays();
+  }, 30 * 1000);
+  setInterval(updateTime, 1000);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
